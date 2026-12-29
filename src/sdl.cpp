@@ -12,10 +12,15 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-#include <SDL2/SDL_ttf.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include "sdl.h"
+#include "sdl3_window_compat.h"
 
 int Geom::sw = 640; /* safe values before MainWindow is called */
 int Geom::sh = 480;
@@ -23,15 +28,28 @@ bool Image::useColorKeyBlack = false; /* workaround for old color key in lbr2 th
 
 SDL_Renderer *mrc = NULL; /* main window render context, got only one */
 
+static bool SDLCALL toLayoutCoordinates(void *unused, SDL_Event *e)
+{
+	if (mrc && (e->type == SDL_EVENT_MOUSE_MOTION || e->type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
+			e->type == SDL_EVENT_MOUSE_BUTTON_UP))
+		SDL_ConvertEventToRenderCoordinates(mrc, e);
+	return true;
+}
+
+void scaleQuality(int level)
+{
+	if (mrc)
+		SDL_SetDefaultTextureScaleMode(mrc, level ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+}
+
 /** Main application window */
 
 MainWindow::MainWindow(const char *title, int _w, int _h, int _full)
 {
 	if (_w <= 0 || _h <= 0) { /* no width or height, use desktop setting */
-		SDL_DisplayMode mode;
-		SDL_GetCurrentDisplayMode(0,&mode);
-		_w = mode.w;
-		_h = mode.h;
+		const SDL_DisplayMode *dm = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
+		_w = dm ? dm->w : 640;
+		_h = dm ? dm->h : 480;
 		_full = 1;
 	}
 	w = _w;
@@ -40,16 +58,15 @@ MainWindow::MainWindow(const char *title, int _w, int _h, int _full)
 	Geom::sw = w;
 	Geom::sh = h;
 	_loginfo("Creating main window with %dx%d, fullscreen=%d\n",w,h,_full);
- 	if (_full) {
-		mw = SDL_CreateWindow(title, 0,0,0,0,0);
-		SDL_SetWindowFullscreen(mw, SDL_WINDOW_FULLSCREEN_DESKTOP);
-	} else
-		mw = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED,
-					SDL_WINDOWPOS_CENTERED, w, h, 0);
+	mw = CompatCreateWindow(title, w, h, _full, 0);
 	if(mw == NULL)
 		_logsdlerr();
-	if ((mr = SDL_CreateRenderer(mw, -1, SDL_RENDERER_ACCELERATED)) == NULL)
+	if ((mr = SDL_CreateRenderer(mw, NULL)) == NULL)
 		_logsdlerr();
+	/* the layout has a fixed size: scale it when switching to full screen */
+	SDL_SetRenderLogicalPresentation(mr, w, h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+	SDL_RemoveEventWatch(toLayoutCoordinates, NULL);
+	SDL_AddEventWatch(toLayoutCoordinates, NULL);
 	mrc = mr;
 
 	/* back to black */
@@ -75,7 +92,7 @@ void MainWindow::refresh()
 int Image::create(int w, int h)
 {
 	if (w == 0 || h == 0)
-		SDL_GetRendererOutputSize(mrc,&w,&h);
+		SDL_GetCurrentRenderOutputSize(mrc,&w,&h);
 
 	_logdebug(1,"Creating new texture of size %dx%d\n",w,h);
 
@@ -107,13 +124,12 @@ int Image::createFromScreen()
 {
 	int w, h;
 
-	SDL_GetRendererOutputSize(mrc,&w,&h);
-	SDL_Surface *sshot = SDL_CreateRGBSurface(0, w, h, 32,
-			0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000);
-	SDL_RenderReadPixels(mrc, NULL, SDL_PIXELFORMAT_ARGB8888,
-					sshot->pixels, sshot->pitch);
+	(void)w; (void)h;
+	SDL_Surface *sshot = SDL_RenderReadPixels(mrc, NULL);
+	if (!sshot)
+		return 0;
 	int ret = load(sshot);
-	SDL_FreeSurface(sshot);
+	SDL_DestroySurface(sshot);
 	return ret;
 }
 
@@ -127,8 +143,8 @@ Uint32 set_pixel( SDL_Surface *surf, int x, int y, Uint32 pixel )
     if (x < 0 || y < 0 || x >= surf->w || y >= surf->h)
 	    return pixel;
 
-    pos = y * surf->pitch + x * surf->format->BytesPerPixel;
-    memcpy( (char*)(surf->pixels) + pos, &pixel, surf->format->BytesPerPixel );
+    pos = y * surf->pitch + x * SDL_BYTESPERPIXEL(surf->format);
+    memcpy( (char*)(surf->pixels) + pos, &pixel, SDL_BYTESPERPIXEL(surf->format) );
     return pixel;
 }
 
@@ -138,21 +154,15 @@ Uint32 get_pixel( SDL_Surface *surf, int x, int y )
     int pos = 0;
     Uint32 pixel = 0;
 
-    pos = y * surf->pitch + x * surf->format->BytesPerPixel;
-    memcpy( &pixel, (char*)(surf->pixels) + pos, surf->format->BytesPerPixel );
+    pos = y * surf->pitch + x * SDL_BYTESPERPIXEL(surf->format);
+    memcpy( &pixel, (char*)(surf->pixels) + pos, SDL_BYTESPERPIXEL(surf->format) );
     return pixel;
 }
 
 /** Scale surface to half the size */
 SDL_Surface *create_small_surface(SDL_Surface *src) {
 	SDL_Surface *dst = 0;
-	SDL_PixelFormat *spf = src->format;
-
-	if ((dst = SDL_CreateRGBSurface(SDL_SWSURFACE,
-			src->w/2, src->h/2,
-			spf->BitsPerPixel,
-			spf->Rmask, spf->Gmask, spf->Bmask,
-			spf->Amask)) == 0) {
+	if ((dst = SDL_CreateSurface(src->w/2, src->h/2, src->format)) == 0) {
 		_logsdlerr();
 		return 0;
 	}
@@ -194,13 +204,13 @@ int Image::load(const string& fname)
 
 	/* set black as color key if requested for old images */
 	if (Image::useColorKeyBlack)
-		SDL_SetColorKey(surf, SDL_TRUE, 0x0);
+		SDL_SetSurfaceColorKey(surf, true, 0x0);
 
 	/* create hardware texture from software surface */
 	if ((tex = SDL_CreateTextureFromSurface(mrc, surf))) {
 		w = surf->w;
 		h = surf->h;
-		SDL_FreeSurface(surf);
+		SDL_DestroySurface(surf);
 		return 1;
 	}
 	_logsdlerr();
@@ -214,7 +224,7 @@ int Image::load(const string& fname)
 	SDL_Surface *newsurf = create_small_surface(surf);
 	if (newsurf == 0) {
 		_logsdlerr();
-		SDL_FreeSurface(surf);
+		SDL_DestroySurface(surf);
 		return 0;
 	}
 
@@ -225,8 +235,8 @@ int Image::load(const string& fname)
 		h = newsurf->h;
 		ret = 2;
 	}
-	SDL_FreeSurface(surf);
-	SDL_FreeSurface(newsurf);
+	SDL_DestroySurface(surf);
+	SDL_DestroySurface(newsurf);
 	return ret;
 }
 
@@ -267,7 +277,7 @@ int Image::load(Image *s, int x, int y, int w, int h)
 		return 0;
 	}
 	SDL_SetRenderTarget(mrc, tex);
-	SDL_RenderCopy(mrc, s->getTex(), &srect, &drect);
+	CompatRenderCopy(mrc, s->getTex(), &srect, &drect);
 	SDL_SetRenderTarget(mrc, NULL);
 	return 1;
 }
@@ -282,7 +292,7 @@ void Image::copy() /* full scale */
 	if (tex == NULL)
 		return;
 
-	SDL_RenderCopy(mrc, tex, NULL, NULL);
+	CompatRenderCopy(mrc, tex, NULL, NULL);
 }
 void Image::copy(int dx, int dy)
 {
@@ -290,7 +300,7 @@ void Image::copy(int dx, int dy)
 		return;
 
 	SDL_Rect drect = {dx , dy , w, h};
-	SDL_RenderCopy(mrc, tex, NULL, &drect);
+	CompatRenderCopy(mrc, tex, NULL, &drect);
 }
 void Image::copy(int dx, int dy, int dw, int dh)
 {
@@ -298,7 +308,7 @@ void Image::copy(int dx, int dy, int dw, int dh)
 		return;
 
 	SDL_Rect drect = {dx , dy , dw, dh};
-	SDL_RenderCopy(mrc, tex, NULL, &drect);
+	CompatRenderCopy(mrc, tex, NULL, &drect);
 }
 void Image::copy(int sx, int sy, int sw, int sh, int dx, int dy) {
 	if (tex == NULL)
@@ -306,7 +316,7 @@ void Image::copy(int sx, int sy, int sw, int sh, int dx, int dy) {
 
 	SDL_Rect srect = {sx, sy, sw, sh};
 	SDL_Rect drect = {dx , dy , sw, sh};
-	SDL_RenderCopy(mrc, tex, &srect, &drect);
+	CompatRenderCopy(mrc, tex, &srect, &drect);
 }
 
 void Image::fill(Uint8 r, Uint8 g, Uint8 b, Uint8 a) {
@@ -322,7 +332,8 @@ void Image::fill(int x, int y, int w, int h, const SDL_Color &c) {
 	SDL_Texture *old = SDL_GetRenderTarget(mrc);
 	SDL_SetRenderTarget(mrc,tex);
 	SDL_SetRenderDrawColor(mrc,c.r,c.g,c.b,c.a);
-	SDL_RenderFillRect(mrc, &r);
+	SDL_FRect fr;
+	SDL_RenderFillRect(mrc, CompatFRect(&r, &fr));
 	SDL_SetRenderTarget(mrc,old);
 }
 
@@ -346,7 +357,7 @@ void Image::scale(int nw, int nh)
 	SDL_SetTextureBlendMode(newtex, SDL_BLENDMODE_BLEND);
 	SDL_SetRenderDrawColor(mrc,0,0,0,0);
 	SDL_RenderClear(mrc);
-	SDL_RenderCopy(mrc, tex, NULL, NULL);
+	CompatRenderCopy(mrc, tex, NULL, NULL);
 	SDL_SetRenderTarget(mrc, oldTarget);
 
 	SDL_DestroyTexture(tex);
@@ -368,31 +379,22 @@ int Image::createShadow(Image &img)
 	img.copy(0,0);
 
 	/* change and apply */
-	Uint32 *pixels = (Uint32*)calloc(w*h,sizeof(Uint32));
-	if (!pixels) {
-		_logerr("Cannot allocate pixel buffer of size %dx%d\n",w,h);
-		SDL_SetRenderTarget(mrc, oldTarget);
-		return 0;
-	}
-	int pitch = w*sizeof(Uint32);
-	Uint8 r,g,b,a;
-	Uint32 pft = 0;
-	SDL_QueryTexture(tex, &pft, 0, 0, 0);
-	SDL_PixelFormat* pf = SDL_AllocFormat(pft);
-	if (SDL_RenderReadPixels(mrc, NULL, pft, pixels, pitch) < 0) {
+	SDL_Surface *shot = SDL_RenderReadPixels(mrc, NULL);
+	SDL_Surface *rgba = shot ? SDL_ConvertSurface(shot, SDL_PIXELFORMAT_RGBA8888) : NULL;
+	SDL_DestroySurface(shot);
+	if (!rgba) {
 		_logsdlerr();
-		free(pixels);
 		SDL_SetRenderTarget(mrc, oldTarget);
 		return 0;
 	}
-	for (int i = 0; i < w * h; i++) {
-		SDL_GetRGBA(pixels[i],pf,&r,&g,&b,&a);
-		pixels[i] = SDL_MapRGBA(pf,0,0,0,a/2);
+	for (int j = 0; j < rgba->h; j++) {
+		Uint32 *row = (Uint32 *)((Uint8 *)rgba->pixels + j * rgba->pitch);
+		for (int i = 0; i < rgba->w; i++)
+			row[i] = (row[i] & 0xff) / 2;   /* black, half the alpha */
 	}
-	SDL_UpdateTexture(tex, NULL, pixels, pitch);
-	SDL_FreeFormat(pf);
+	SDL_UpdateTexture(tex, NULL, rgba->pixels, rgba->pitch);
+	SDL_DestroySurface(rgba);
 	SDL_SetRenderTarget(mrc, oldTarget);
-	free(pixels);
 
 	return 1;
 }
@@ -430,7 +432,7 @@ void GridImage::copy(int gx, int gy, int dx, int dy)
 
 	SDL_Rect srect = {gx * gw, gy * gh, gw, gh};
 	SDL_Rect drect = {dx , dy , gw, gh};
-	SDL_RenderCopy(mrc, tex, &srect, &drect);
+	CompatRenderCopy(mrc, tex, &srect, &drect);
 }
 void GridImage::copy(int gx, int gy, int dx, int dy, int dw, int dh)
 {
@@ -439,7 +441,7 @@ void GridImage::copy(int gx, int gy, int dx, int dy, int dw, int dh)
 
 	SDL_Rect srect = {gx * gw, gy * gh, gw, gh};
 	SDL_Rect drect = {dx , dy , dw, dh};
-	SDL_RenderCopy(mrc, tex, &srect, &drect);
+	CompatRenderCopy(mrc, tex, &srect, &drect);
 }
 void GridImage::copy(int gx, int gy, int sx, int sy, int sw, int sh, int dx, int dy)
 {
@@ -448,7 +450,7 @@ void GridImage::copy(int gx, int gy, int sx, int sy, int sw, int sh, int dx, int
 
 	SDL_Rect srect = {gx * gw + sx, gy * gh + sy, sw, sh};
 	SDL_Rect drect = {dx , dy , sw, sh};
-	SDL_RenderCopy(mrc, tex, &srect, &drect);
+	CompatRenderCopy(mrc, tex, &srect, &drect);
 }
 
 
@@ -482,7 +484,7 @@ void GridImage::scale(int ncw, int nch)
 			srect.y = j * gh;
 			drect.x = i * ncw;
 			drect.y = j * nch;
-			SDL_RenderCopy(mrc, tex, &srect, &drect);
+			CompatRenderCopy(mrc, tex, &srect, &drect);
 		}
 	SDL_SetRenderTarget(mrc, NULL);
 
@@ -552,7 +554,7 @@ void Font::write(int x, int y, const string& _str, int alpha) {
 	if (strlen(str) == 0)
 		return;
 
-	if ((surf = TTF_RenderUTF8_Blended(font, str, clr)) == NULL)
+	if ((surf = TTF_RenderText_Blended(font,str,0, clr)) == NULL)
 		_logsdlerr();
 	if ((tex = SDL_CreateTextureFromSurface(mrc, surf)) == NULL)
 		_logsdlerr();
@@ -579,20 +581,20 @@ void Font::write(int x, int y, const string& _str, int alpha) {
 		SDL_Surface *surf2;
 		SDL_Texture *tex2;
 		SDL_Color clr2 = { 0,0,0,255 };
-		if ((surf2 = TTF_RenderUTF8_Blended(font, str, clr2)) == NULL)
+		if ((surf2 = TTF_RenderText_Blended(font,str,0, clr2)) == NULL)
 			_logsdlerr();
 		if ((tex2 = SDL_CreateTextureFromSurface(mrc, surf2)) == NULL)
 			_logsdlerr();
 		drect2.x += size/10;
 		drect2.y += size/10;
 		SDL_SetTextureAlphaMod(tex2, alpha/2);
-		SDL_RenderCopy(mrc, tex2, NULL, &drect2);
-		SDL_FreeSurface(surf2);
+		CompatRenderCopy(mrc, tex2, NULL, &drect2);
+		SDL_DestroySurface(surf2);
 		SDL_DestroyTexture(tex2);
 	}
 
-	SDL_RenderCopy(mrc, tex, NULL, &drect);
-	SDL_FreeSurface(surf);
+	CompatRenderCopy(mrc, tex, NULL, &drect);
+	SDL_DestroySurface(surf);
 	SDL_DestroyTexture(tex);
 }
 void Font::writeText(int x, int y, const string& _text, int wrapwidth, int alpha)
@@ -610,7 +612,7 @@ void Font::writeText(int x, int y, const string& _text, int wrapwidth, int alpha
 	if (strlen(text) == 0)
 		return;
 
-	if ((surf = TTF_RenderUTF8_Blended_Wrapped(font, text, clr, wrapwidth)) == NULL)
+	if ((surf = TTF_RenderText_Blended_Wrapped(font,text,0, clr, wrapwidth)) == NULL)
 		_logsdlerr();
 	if ((tex = SDL_CreateTextureFromSurface(mrc, surf)) == NULL)
 		_logsdlerr();
@@ -620,8 +622,8 @@ void Font::writeText(int x, int y, const string& _text, int wrapwidth, int alpha
 	drect.h = surf->h;
 	if (alpha < 255)
 		SDL_SetTextureAlphaMod(tex, alpha);
-	SDL_RenderCopy(mrc, tex, NULL, &drect);
-	SDL_FreeSurface(surf);
+	CompatRenderCopy(mrc, tex, NULL, &drect);
+	SDL_DestroySurface(surf);
 	SDL_DestroyTexture(tex);
 }
 
@@ -665,44 +667,48 @@ void Gamepad::open()
 	if (js)
 		close(); /* make sure none is opened yet */
 
-	if (SDL_NumJoysticks() == 0) {
+	int njs = 0;
+	SDL_JoystickID *ids = SDL_GetJoysticks(&njs);
+	SDL_JoystickID first = njs > 0 ? ids[0] : 0;
+	SDL_free(ids);
+	if (njs == 0) {
 		_loginfo("No game controller found...\n");
 		return;
 	}
 
-	if ((js = SDL_JoystickOpen(0)) == NULL) {
+	if ((js = SDL_OpenJoystick(first)) == NULL) {
 		_logerr("Couldn't open game controller: %s\n",SDL_GetError());
 		return;
 	}
 
 	_loginfo("Opened game controller 0\n");
 	_logdebug(1,"  num axes: %d, num buttons: %d, num balls: %d\n",
-			SDL_JoystickNumAxes(js),SDL_JoystickNumButtons(js),
-			SDL_JoystickNumBalls(js));
+			SDL_GetNumJoystickAxes(js),SDL_GetNumJoystickButtons(js),
+			SDL_GetNumJoystickBalls(js));
 
-	numbuttons = SDL_JoystickNumButtons(js);
+	numbuttons = SDL_GetNumJoystickButtons(js);
 	if (numbuttons > 10)
 		numbuttons = 10;
 }
 
 /** Update joystick state and return state array (0=off,1=on) */
 const Uint8 *Gamepad::update() {
-	SDL_JoystickUpdate();
+	SDL_UpdateJoysticks();
 
 	memset(state,0,sizeof(state));
 	if (js == NULL)
 		return state;
 
-	if (SDL_JoystickGetAxis(js,0) < -3200)
+	if (SDL_GetJoystickAxis(js,0) < -3200)
 		state[GPAD_LEFT] = 1;
-	if (SDL_JoystickGetAxis(js,0) > 3200)
+	if (SDL_GetJoystickAxis(js,0) > 3200)
 		state[GPAD_RIGHT] = 1;
-	if (SDL_JoystickGetAxis(js,1) < -3200)
+	if (SDL_GetJoystickAxis(js,1) < -3200)
 		state[GPAD_UP] = 1;
-	if (SDL_JoystickGetAxis(js,1) > 3200)
+	if (SDL_GetJoystickAxis(js,1) > 3200)
 		state[GPAD_DOWN] = 1;
 	for (uint i = 0; i < numbuttons; i++)
-		state[GPAD_BUTTON0 + i] = SDL_JoystickGetButton(js,i);
+		state[GPAD_BUTTON0 + i] = SDL_GetJoystickButton(js,i);
 
 	return state;
 }
@@ -723,16 +729,16 @@ int runEditDialog(Font &font, const string &caption, string &str)
 
 	font.setAlign(ALIGN_X_CENTER | ALIGN_Y_CENTER);
 
-	SDL_StartTextInput();
+	SDL_StartTextInput(SDL_GetKeyboardFocus());
 	while (!done) {
 		if (SDL_PollEvent(&event)) {
 			switch (event.type) {
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				done = true;
 				ret = -1;
 				break;
-			case SDL_KEYDOWN:
-				switch (event.key.keysym.scancode) {
+			case SDL_EVENT_KEY_DOWN:
+				switch (event.key.scancode) {
 				case SDL_SCANCODE_ESCAPE:
 					str = backup;
 					done = true;
@@ -748,7 +754,7 @@ int runEditDialog(Font &font, const string &caption, string &str)
 				default: break;
 				}
 				break;
-			case SDL_TEXTINPUT:
+			case SDL_EVENT_TEXT_INPUT:
 				str += event.text.text;
 				break;
 			}
@@ -762,9 +768,9 @@ int runEditDialog(Font &font, const string &caption, string &str)
 		font.write(img.getWidth()/2,img.getHeight()/2,text);
 		SDL_RenderPresent(mrc);
 		SDL_Delay(10);
-		SDL_FlushEvent(SDL_MOUSEMOTION);
+		SDL_FlushEvent(SDL_EVENT_MOUSE_MOTION);
 	}
-	SDL_StopTextInput();
+	SDL_StopTextInput(SDL_GetKeyboardFocus());
 
 	return ret;
 }
@@ -801,16 +807,16 @@ int waitForConfirmation()
 	sshot.createFromScreen();
 	SDL_RenderPresent(mrc);
 
-	SDL_StartTextInput();
+	SDL_StartTextInput(SDL_GetKeyboardFocus());
 	while (!done) {
 		if (SDL_PollEvent(&event)) {
 			switch (event.type) {
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				done = true;
 				ret = -1;
 				break;
-			case SDL_KEYDOWN:
-				switch (event.key.keysym.scancode) {
+			case SDL_EVENT_KEY_DOWN:
+				switch (event.key.scancode) {
 				case SDL_SCANCODE_ESCAPE: /* ESC = cancel */
 					done = true;
 					esc_pressed = true;
@@ -822,7 +828,7 @@ int waitForConfirmation()
 				default: break;
 				}
 				break;
-			case SDL_TEXTINPUT:
+			case SDL_EVENT_TEXT_INPUT:
 				/* check UTF-8 text input against single character strings */
 				if (string(event.text.text) == string(_("y"))) {
 					done = true;
@@ -838,16 +844,16 @@ int waitForConfirmation()
 		SDL_Delay(20);
 		sshot.copy();
 		SDL_RenderPresent(mrc);
-		SDL_FlushEvent(SDL_MOUSEMOTION);
+		SDL_FlushEvent(SDL_EVENT_MOUSE_MOTION);
 	}
-	SDL_StopTextInput();
+	SDL_StopTextInput(SDL_GetKeyboardFocus());
 
 	/* prevent ESC loop */
 	if (esc_pressed) {
 		done = false;
 		while (!done) {
-			if (SDL_WaitEvent(&event) && event.type == SDL_KEYUP
-				&& event.key.keysym.scancode == SDL_SCANCODE_ESCAPE)
+			if (SDL_WaitEvent(&event) && event.type == SDL_EVENT_KEY_UP
+				&& event.key.scancode == SDL_SCANCODE_ESCAPE)
 				done = true;
 		}
 	}

@@ -127,7 +127,7 @@ public:
 		renderTooltip();
 	}
 	virtual int handleEvent(const SDL_Event &ev) {
-		if (ev.type == SDL_MOUSEBUTTONDOWN || ev.type == SDL_KEYDOWN) {
+		if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN || ev.type == SDL_EVENT_KEY_DOWN) {
 			if (actionId == AID_NONE)
 				return AID_CLICKED;
 			return actionId;
@@ -198,16 +198,16 @@ public:
 	virtual int handleEvent(const SDL_Event &ev) {
 		int oldval = val;
 		int mod = 0;
-		if (ev.type == SDL_MOUSEBUTTONDOWN) {
+		if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
 			if (ev.button.button == SDL_BUTTON_LEFT)
 				mod = 1;
 			else if (ev.button.button == SDL_BUTTON_RIGHT)
 				mod = -1;
 		}
-		if (ev.type == SDL_KEYDOWN) {
-			if (ev.key.keysym.scancode == SDL_SCANCODE_RIGHT)
+		if (ev.type == SDL_EVENT_KEY_DOWN) {
+			if (ev.key.scancode == SDL_SCANCODE_RIGHT)
 				mod = 1;
-			else if (ev.key.keysym.scancode == SDL_SCANCODE_LEFT)
+			else if (ev.key.scancode == SDL_SCANCODE_LEFT)
 				mod = -1;
 		}
 		val += step * mod;
@@ -310,9 +310,9 @@ public:
 		setValue(SDL_GetScancodeName((SDL_Scancode)sc));
 	}
 	virtual int handleEvent(const SDL_Event &ev) {
-		if (ev.type == SDL_MOUSEBUTTONDOWN ||
-				(ev.type == SDL_KEYDOWN &&
-				ev.key.keysym.scancode == SDL_SCANCODE_RETURN)) {
+		if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
+				(ev.type == SDL_EVENT_KEY_DOWN &&
+				ev.key.scancode == SDL_SCANCODE_RETURN)) {
 			waitForNewKey = true;
 			setValue("???");
 		}
@@ -342,9 +342,9 @@ public:
 			setCaption(c);
 	}
 	virtual int handleEvent(const SDL_Event &ev) {
-		if (ev.type == SDL_MOUSEBUTTONDOWN ||
-				(ev.type == SDL_KEYDOWN &&
-				ev.key.keysym.scancode == SDL_SCANCODE_RETURN))
+		if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
+				(ev.type == SDL_EVENT_KEY_DOWN &&
+				ev.key.scancode == SDL_SCANCODE_RETURN))
 			if (runEditDialog(_("Enter Name"),str)) {
 				setValue(str);
 				return actionId;

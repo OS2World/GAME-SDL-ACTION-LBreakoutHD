@@ -571,29 +571,29 @@ void Editor::run(const string &setname)
 		/* handle events */
 		if (SDL_PollEvent(&ev)) {
 			/* quit entirely? */
-			if (ev.type == SDL_QUIT)
+			if (ev.type == SDL_EVENT_QUIT)
 				quitReceived = true;
 			/* check button focus for tooltip */
-			if (ev.type == SDL_MOUSEMOTION &&
+			if (ev.type == SDL_EVENT_MOUSE_MOTION &&
 					inRect(ev.motion.x, ev.motion.y, rButtons))
 				btnFocus = (ev.motion.x - rButtons.x)/brickWidth;
 			else
 				btnFocus = -1;
 			/* handle click */
-			if (ev.type == SDL_MOUSEBUTTONDOWN)
+			if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
 				handleClick(ev.button.x, ev.button.y,
 							ev.button.button);
 			/* handle drag */
-			if (ev.type == SDL_MOUSEMOTION && ev.motion.state &&
+			if (ev.type == SDL_EVENT_MOUSE_MOTION && ev.motion.state &&
 					inRect(ev.motion.x, ev.motion.y, rMap))
 				handleClick(ev.motion.x, ev.motion.y,
 						(ev.motion.state&SDL_BUTTON_RMASK)?
 						SDL_BUTTON_RIGHT:SDL_BUTTON_LEFT);
 			/* check shortcuts */
-			if (ev.type == SDL_KEYDOWN) {
+			if (ev.type == SDL_EVENT_KEY_DOWN) {
 				for (uint k = 0; k < EB_NUMBER; k++)
 					if (btnShortcuts[k] ==
-							ev.key.keysym.scancode)
+							ev.key.scancode)
 						handleButton(k);			}
 		}
 
@@ -601,9 +601,9 @@ void Editor::run(const string &setname)
 		render();
 		SDL_RenderPresent(mrc);
 		SDL_Delay(10);
-		SDL_FlushEvent(SDL_MOUSEMOTION); /* prevent event loop from dying */
+		SDL_FlushEvent(SDL_EVENT_MOUSE_MOTION); /* prevent event loop from dying */
 	}
 
 	/* clear events for menu loop */
-	SDL_FlushEvents(SDL_FIRSTEVENT,SDL_LASTEVENT);
+	SDL_FlushEvents(SDL_EVENT_FIRST,SDL_EVENT_LAST);
 }

@@ -35,9 +35,9 @@ View::View(Config &cfg, ClientGame &_cg)
 	  fpsCycles(0), fpsStart(0), fps(0)
 {
 	_loginfo("Initializing SDL\n");
-	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK) < 0)
+	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK))
 			SDL_Log("SDL_Init failed: %s\n", SDL_GetError());
-	if (TTF_Init() < 0)
+	if (!TTF_Init())
 	 		SDL_Log("TTF_Init failed: %s\n", SDL_GetError());
 	mixer.open(cfg.channels, cfg.audio_buffer_size);
 	mixer.setVolume(cfg.volume);
@@ -102,22 +102,6 @@ void View::init(string t, uint r)
 	/* get current display index or default to 0 */
 	if (mw) {
 		cpdix = mw->getDisplayIndex();
-	} else if (SDL_GetNumVideoDisplays() > 1) {
-		/* XXX first time we open the window, so to properly determine the
-		 * current display we open a small window for multiple monitors */
-		SDL_Window *testwindow;
-		_loginfo("Multiple displays detected\n");
-		if((testwindow = SDL_CreateWindow("LBreakoutHD",
-					SDL_WINDOWPOS_CENTERED,
-					SDL_WINDOWPOS_CENTERED,
-					320, 200, 0)) == NULL) {
-			_logerr("Could not open display test window: %s\n",
-								SDL_GetError());
-			_loginfo("Falling back to settings of display 0\n");
-		} else {
-			cpdix = SDL_GetWindowDisplayIndex(testwindow);
-			SDL_DestroyWindow(testwindow);
-		}
 	}
 	_loginfo("Using display %d\n",cpdix);
 
@@ -146,10 +130,9 @@ void View::init(string t, uint r)
 	/* determine viewport */
 	int ww, wh; /* size of sdl window */
 	if (r == 0) { /* fullscreen */
-		SDL_DisplayMode mode;
-		SDL_GetCurrentDisplayMode(cpdix,&mode);
-		ww = mode.w;
-		wh = mode.h;
+		const SDL_DisplayMode *dm = SDL_GetCurrentDisplayMode(cpdix ? cpdix : SDL_GetPrimaryDisplay());
+		ww = dm ? dm->w : 640;
+		wh = dm ? dm->h : 480;
 		viewport.w = ww; /* try optimal width */
 		viewport.h = ww/ratioX*ratioY;
 		if (viewport.h > wh) {
@@ -341,13 +324,13 @@ void View::run()
 
 		/* handle events */
 		if (SDL_PollEvent(&ev)) {
-			if (ev.type == SDL_QUIT) {
+			if (ev.type == SDL_EVENT_QUIT) {
 				quitReceived = true;
 				leave = true;
 				resumeLater = true;
 			}
-			if (ev.type == SDL_KEYUP) {
-				switch (ev.key.keysym.scancode) {
+			if (ev.type == SDL_EVENT_KEY_UP) {
+				switch (ev.key.scancode) {
 				case SDL_SCANCODE_F5:
 					gamepad.close();
 					gamepad.open();
@@ -403,16 +386,21 @@ void View::run()
 		pis.reset();
 		/* mouse input */
 		int mxoff = 0, mx = 0;
+		float fx = 0, fy = 0, lx = 0, ly = 0;
 		Uint32 buttons = 0;
-		if (config.rel_motion)
-			buttons = SDL_GetRelativeMouseState( &mxoff, NULL );
-		else
-			buttons = SDL_GetMouseState(&mx, NULL);
-		if (buttons & SDL_BUTTON(SDL_BUTTON_LEFT))
+		if (config.rel_motion) {
+			buttons = SDL_GetRelativeMouseState( &fx, NULL );
+			mxoff = (int)fx;
+		} else {
+			buttons = SDL_GetMouseState(&fx, &fy);
+			SDL_RenderCoordinatesFromWindow(mrc, fx, fy, &lx, &ly);
+			mx = (int)lx;
+		}
+		if (buttons & SDL_BUTTON_MASK(SDL_BUTTON_LEFT))
 			pis.leftFire = 1;
-		if (buttons & SDL_BUTTON(SDL_BUTTON_RIGHT))
+		if (buttons & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT))
 			pis.rightFire = 1;
-		if (buttons & SDL_BUTTON(SDL_BUTTON_MIDDLE))
+		if (buttons & SDL_BUTTON_MASK(SDL_BUTTON_MIDDLE))
 			pis.speedUp = 1;
 		if (config.rel_motion && mxoff != 0) {
 			if (config.invert)
@@ -424,7 +412,7 @@ void View::run()
 		else
 			rx = 0;
 		/* key input */
-		const Uint8 *keystate = SDL_GetKeyboardState(NULL);
+		const bool *keystate = SDL_GetKeyboardState(NULL);
 		if (keystate[config.k_maxballspeed])
 			pis.speedUp = 1;
 		if (keystate[config.k_return])
@@ -568,7 +556,7 @@ void View::run()
 
 		/* limit frame rate */
 		SDL_Delay(frameDelay);
-		SDL_FlushEvent(SDL_MOUSEMOTION); /* prevent event loop from dying */
+		SDL_FlushEvent(SDL_EVENT_MOUSE_MOTION); /* prevent event loop from dying */
 	}
 
 	if (editor.testRequested()) {
@@ -606,7 +594,7 @@ void View::render(bool clear)
 		 * a viewport. */
 		SDL_SetRenderDrawColor(mrc,2,2,2,255);
 		SDL_RenderClear(mrc);
-		SDL_RenderSetViewport(mrc,&viewport);
+		SDL_SetRenderViewport(mrc,&viewport);
 	}
 
 	if (cgame.darknessActive()) {
@@ -779,7 +767,7 @@ void View::render(bool clear)
 	}
 
 	if (viewport.w != 0)
-		SDL_RenderSetViewport(mrc, NULL);
+		SDL_SetRenderViewport(mrc, NULL);
 }
 
 /** Take background image, add frame and static hiscore chart */
@@ -1019,7 +1007,8 @@ void View::renderExtrasImage()
 void View::renderActiveExtra(int id, int ms, int x, int y)
 {
 	SDL_Rect drect = {x,y,(int)brickScreenWidth,(int)brickScreenHeight};
-	SDL_RenderFillRect(mrc,&drect);
+	SDL_FRect df;
+	SDL_RenderFillRect(mrc,CompatFRect(&drect,&df));
 	theme.extras.copy(id,0,x,y);
 	theme.fSmall.setAlign(ALIGN_X_CENTER | ALIGN_Y_CENTER);
 	theme.fSmall.write(x + brickScreenWidth/2, y + brickScreenHeight/2,
@@ -1518,12 +1507,12 @@ void View::runMenu()
 		if (SDL_PollEvent(&ev)) {
 			newEvent = true;
 			changedKey = false;
-			if (ev.type == SDL_QUIT)
+			if (ev.type == SDL_EVENT_QUIT)
 				quitReceived = true;
-			if (changingKey && ev.type == SDL_KEYDOWN) {
+			if (changingKey && ev.type == SDL_EVENT_KEY_DOWN) {
 				MenuItemKey *keyItem = dynamic_cast<MenuItemKey*>
 							(curMenu->getCurItem());
-				switch (ev.key.keysym.scancode) {
+				switch (ev.key.scancode) {
 				case SDL_SCANCODE_P:
 					break;
 				case SDL_SCANCODE_ESCAPE:
@@ -1531,14 +1520,14 @@ void View::runMenu()
 					changingKey = false;
 					break;
 				default:
-					keyItem->setKey(ev.key.keysym.scancode);
+					keyItem->setKey(ev.key.scancode);
 					changingKey = false;
 					changedKey = true;
 					break;
 				}
-			} else if (ev.type == SDL_KEYDOWN &&
-					(ev.key.keysym.scancode == SDL_SCANCODE_ESCAPE ||
-					ev.key.keysym.scancode == SDL_SCANCODE_BACKSPACE)) {
+			} else if (ev.type == SDL_EVENT_KEY_DOWN &&
+					(ev.key.scancode == SDL_SCANCODE_ESCAPE ||
+					ev.key.scancode == SDL_SCANCODE_BACKSPACE)) {
 				Menu *lm = curMenu->getLastMenu();
 				if (lm)
 					curMenu = lm;
@@ -1659,7 +1648,7 @@ void View::runMenu()
 		SDL_RenderPresent(mrc);
 		if (config.fps)
 			SDL_Delay(10);
-		SDL_FlushEvent(SDL_MOUSEMOTION); /* prevent event loop from dying */
+		SDL_FlushEvent(SDL_EVENT_MOUSE_MOTION); /* prevent event loop from dying */
 	}
 	fade();
 
@@ -1673,7 +1662,7 @@ void View::renderMenu()
 	if (viewport.w != 0) {
 		SDL_SetRenderDrawColor(mrc,2,2,2,255);
 		SDL_RenderClear(mrc);
-		SDL_RenderSetViewport(mrc,&viewport);
+		SDL_SetRenderViewport(mrc,&viewport);
 
 		lx = viewport.w - 2;
 		ly = viewport.h - 2;
@@ -1703,25 +1692,23 @@ void View::renderMenu()
 	theme.cursor.copy(cx,cy);*/
 
 	if (viewport.w != 0)
-		SDL_RenderSetViewport(mrc, NULL);
+		SDL_SetRenderViewport(mrc, NULL);
 }
 
 void View::grabInput(int grab)
 {
 	if (grab) {
-		SDL_SetWindowGrab(mw->mw, SDL_TRUE );
-		SDL_ShowCursor(0);
+		SDL_SetWindowMouseGrab(mw->mw, true);
+		SDL_HideCursor();
 		if (config.rel_motion) {
-			SDL_SetHintWithPriority(SDL_HINT_MOUSE_RELATIVE_MODE_WARP, "1", SDL_HINT_OVERRIDE);
-			SDL_SetRelativeMouseMode(SDL_TRUE);
+			SDL_SetWindowRelativeMouseMode(mw->mw, true);
 			SDL_GetRelativeMouseState(0,0);
 		}
 	} else {
-		SDL_ShowCursor(1);
-		SDL_SetWindowGrab(mw->mw, SDL_FALSE );
+		SDL_ShowCursor();
+		SDL_SetWindowMouseGrab(mw->mw, false);
 		if (config.rel_motion) {
-			SDL_SetHintWithPriority(SDL_HINT_MOUSE_RELATIVE_MODE_WARP, "0", SDL_HINT_OVERRIDE);
-			SDL_SetRelativeMouseMode(SDL_FALSE);
+			SDL_SetWindowRelativeMouseMode(mw->mw, false);
 		}
 	}
 }
@@ -1827,26 +1814,26 @@ int View::waitForKey(int type)
 	SDL_RenderPresent(mrc);
 
 	SDL_PumpEvents();
-	SDL_FlushEvents(SDL_FIRSTEVENT,SDL_LASTEVENT);
+	SDL_FlushEvents(SDL_EVENT_FIRST,SDL_EVENT_LAST);
 	while (!leave) {
 		/* handle events */
 		if (SDL_PollEvent(&ev)) {
-			if (ev.type == SDL_QUIT)
+			if (ev.type == SDL_EVENT_QUIT)
 				quitReceived = leave = true;
-			else if (ev.type == SDL_KEYUP) {
+			else if (ev.type == SDL_EVENT_KEY_UP) {
 				if (type == WT_ANYKEY || (type == WT_PAUSE &&
-						ev.key.keysym.scancode == SDL_SCANCODE_P))
+						ev.key.scancode == SDL_SCANCODE_P))
 					leave = true;
-			} else if (ev.type == SDL_MOUSEBUTTONUP && type == WT_ANYKEY)
+			} else if (ev.type == SDL_EVENT_MOUSE_BUTTON_UP && type == WT_ANYKEY)
 				leave = true;
 		}
 
 		SDL_Delay(20);
 		sshot.copy();
 		SDL_RenderPresent(mrc);
-		SDL_FlushEvent(SDL_MOUSEMOTION);
+		SDL_FlushEvent(SDL_EVENT_MOUSE_MOTION);
 	}
-	SDL_FlushEvents(SDL_FIRSTEVENT,SDL_LASTEVENT);
+	SDL_FlushEvents(SDL_EVENT_FIRST,SDL_EVENT_LAST);
 	return ret;
 }
 
@@ -2067,7 +2054,7 @@ void View::runBrickDestroyDlg()
 	if (viewport.w != 0) {
 		SDL_SetRenderDrawColor(mrc,2,2,2,255);
 		SDL_RenderClear(mrc);
-		SDL_RenderSetViewport(mrc,&viewport);
+		SDL_SetRenderViewport(mrc,&viewport);
 	}
 
 	/* just have a black background as background image gets
@@ -2095,11 +2082,11 @@ void View::runBrickDestroyDlg()
 	while (!leave) {
 		/* handle events */
 		if (SDL_WaitEvent(&ev)) {
-			if (ev.type == SDL_QUIT)
+			if (ev.type == SDL_EVENT_QUIT)
 				quitReceived = leave = true;
-			if (ev.type == SDL_KEYUP)
+			if (ev.type == SDL_EVENT_KEY_UP)
 				leave = true;
-			if (ev.type == SDL_MOUSEBUTTONUP && ev.button.button == SDL_BUTTON_LEFT) {
+			if (ev.type == SDL_EVENT_MOUSE_BUTTON_UP && ev.button.button == SDL_BUTTON_LEFT) {
 				selx = (ev.button.x - viewport.x) / brickScreenWidth;
 				sely = (ev.button.y - viewport.y) / brickScreenHeight;
 				if (!cgame.destroyBrick(selx,sely))
@@ -2108,11 +2095,11 @@ void View::runBrickDestroyDlg()
 					leave = 1;
 			}
 		}
-		SDL_FlushEvent(SDL_MOUSEMOTION);
+		SDL_FlushEvent(SDL_EVENT_MOUSE_MOTION);
 	}
 
 	if (viewport.w != 0) {
-		SDL_RenderSetViewport(mrc, NULL);
+		SDL_SetRenderViewport(mrc, NULL);
 		SDL_SetRenderDrawColor(mrc,2,2,2,255);
 		SDL_RenderClear(mrc);
 	}
@@ -2132,14 +2119,14 @@ void View::waitForInputRelease()
 	Ticks ticks;
 
 	SDL_PumpEvents();
-	SDL_FlushEvents(SDL_FIRSTEVENT, SDL_LASTEVENT);
+	SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
 	while (!leave) {
-		if (SDL_PollEvent(&ev) && ev.type == SDL_QUIT)
+		if (SDL_PollEvent(&ev) && ev.type == SDL_EVENT_QUIT)
 			quitReceived = leave = true;
 		leave = true;
 		if (SDL_GetMouseState(NULL, NULL))
 			leave = false;
-		const Uint8 *keystate = SDL_GetKeyboardState(&numkeys);
+		const bool *keystate = SDL_GetKeyboardState(&numkeys);
 		for (int i = 0; i < numkeys; i++)
 			if (keystate[i]) {
 				leave = false;
@@ -2151,7 +2138,7 @@ void View::waitForInputRelease()
 		SDL_Delay(10);
 	}
 	SDL_PumpEvents();
-	SDL_FlushEvents(SDL_FIRSTEVENT, SDL_LASTEVENT);
+	SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
 }
 
 /** Get a new position for the shine effect if possible. Otherwise shineX is -1

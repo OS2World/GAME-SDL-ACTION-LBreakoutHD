@@ -76,15 +76,15 @@ int MenuItemEdit::runEditDialog(const string &caption, string &str)
 
 	f->setAlign(ALIGN_X_CENTER | ALIGN_Y_CENTER);
 
-	SDL_StartTextInput();
+	SDL_StartTextInput(SDL_GetKeyboardFocus());
 	while (!done) {
 		if (SDL_PollEvent(&event)) {
 			switch (event.type) {
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				done = true; // XXX should cancel everything...
 				break;
-			case SDL_KEYDOWN:
-				switch (event.key.keysym.scancode) {
+			case SDL_EVENT_KEY_DOWN:
+				switch (event.key.scancode) {
 				case SDL_SCANCODE_ESCAPE:
 					str = backup;
 					done = true;
@@ -100,7 +100,7 @@ int MenuItemEdit::runEditDialog(const string &caption, string &str)
 				default: break;
 				}
 				break;
-			case SDL_TEXTINPUT:
+			case SDL_EVENT_TEXT_INPUT:
 				str += event.text.text;
 				break;
 			}
@@ -114,9 +114,9 @@ int MenuItemEdit::runEditDialog(const string &caption, string &str)
 		f->write(img.getWidth()/2,img.getHeight()/2,text);
 		SDL_RenderPresent(mrc);
 		SDL_Delay(10);
-		SDL_FlushEvent(SDL_MOUSEMOTION);
+		SDL_FlushEvent(SDL_EVENT_MOUSE_MOTION);
 	}
-	SDL_StopTextInput();
+	SDL_StopTextInput(SDL_GetKeyboardFocus());
 
 	return ret;
 }
@@ -125,7 +125,7 @@ int Menu::handleEvent(const SDL_Event &ev)
 {
 	int ret = AID_NONE;
 
-	if (ev.type == SDL_MOUSEMOTION) {
+	if (ev.type == SDL_EVENT_MOUSE_MOTION) {
 		bool onItem = false;
 		uint id = 0;
 		for (auto& i : items) {
@@ -156,19 +156,19 @@ int Menu::handleEvent(const SDL_Event &ev)
 		return ret;
 	}
 
-	if (ev.type == SDL_MOUSEBUTTONDOWN) {
+	if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
 		for (auto& i : items)
 			if (i->hasPointer(ev.button.x,ev.button.y))
 				return i->handleEvent(ev);
 	}
 
-	if (ev.type == SDL_KEYDOWN) {
+	if (ev.type == SDL_EVENT_KEY_DOWN) {
 		int oldselid = keySelectId;
 		if (keySelectId == -1)
 			keySelectId = 0;
-		else if (ev.key.keysym.scancode == SDL_SCANCODE_UP ||
-				ev.key.keysym.scancode == SDL_SCANCODE_DOWN) {
-			if (ev.key.keysym.scancode == SDL_SCANCODE_UP) {
+		else if (ev.key.scancode == SDL_SCANCODE_UP ||
+				ev.key.scancode == SDL_SCANCODE_DOWN) {
+			if (ev.key.scancode == SDL_SCANCODE_UP) {
 				keySelectId--;
 				if (keySelectId < 0)
 					keySelectId = items.size()-1;
@@ -178,16 +178,16 @@ int Menu::handleEvent(const SDL_Event &ev)
 				 * checks */
 				else if (dynamic_cast<MenuItemSep*>(items[keySelectId].get()))
 					keySelectId--;
-			} else if (ev.key.keysym.scancode == SDL_SCANCODE_DOWN) {
+			} else if (ev.key.scancode == SDL_SCANCODE_DOWN) {
 				keySelectId++;
 				if (keySelectId >= (int)items.size())
 					keySelectId = 0;
 				else if (dynamic_cast<MenuItemSep*>(items[keySelectId].get()))
 					keySelectId++;
 			}
-		} else if (ev.key.keysym.scancode == SDL_SCANCODE_RETURN ||
-				ev.key.keysym.scancode == SDL_SCANCODE_LEFT ||
-				ev.key.keysym.scancode == SDL_SCANCODE_RIGHT)
+		} else if (ev.key.scancode == SDL_SCANCODE_RETURN ||
+				ev.key.scancode == SDL_SCANCODE_LEFT ||
+				ev.key.scancode == SDL_SCANCODE_RIGHT)
 			return items[keySelectId]->handleEvent(ev);
 		if (oldselid != keySelectId) {
 			if (oldselid != -1)

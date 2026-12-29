@@ -16,11 +16,17 @@
 #define SDL_H_
 
 #include <string>
-#include <SDL2/SDL_image.h>
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_ttf.h>
-#include <SDL2/SDL_mixer.h>
+#include <SDL3_image/SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
+#include "sdl3_mixer_compat.h"
 #include "tools.h"
+#include "sdl3_render_compat.h"
+#include "sdl3_surface_compat.h"
 
 class MainWindow {
 public:
@@ -34,20 +40,20 @@ public:
 	int getHeight() { return h; }
 	int getDisplayIndex() {
 		if (mw)
-			return SDL_GetWindowDisplayIndex(mw);
+			return SDL_GetDisplayForWindow(mw);
 		return 0;
 	}
 	void refresh();
 
 	static int getModeNames(vector<string> &list) {
-		SDL_DisplayMode mode;
-		SDL_GetCurrentDisplayMode(0,&mode);
+		const SDL_DisplayMode *dm = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
+		int mh = dm ? dm->h : 480;
 		list.clear();
 		list.push_back(_("Fullscreen"));
 		list.push_back(_("480p Window"));
-		if (mode.h >= 720)
+		if (mh >= 720)
 			list.push_back(_("720p Window"));
-		if (mode.h >= 1080)
+		if (mh >= 1080)
 			list.push_back(_("1080p Window"));
 		return list.size();
 	}
@@ -89,6 +95,8 @@ public:
 	static int rheight(float r) {return r*Geom::sh;}
 };
 
+void scaleQuality(int level);
+
 class Image {
 protected:
 	SDL_Texture *tex;
@@ -110,12 +118,12 @@ public:
 	static Uint32 getSurfacePixel(const SDL_Surface *src, int sx, int sy) {
 		Uint32 pixel = 0;
 		memcpy( &pixel, (char*)src->pixels + sy * src->pitch +
-				sx * src->format->BytesPerPixel,
-				src->format->BytesPerPixel );
+				sx * SDL_BYTESPERPIXEL(src->format),
+				SDL_BYTESPERPIXEL(src->format) );
 		return pixel;
 	}
 	static void setRenderScaleQuality(int level) {
-		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY,to_string(level).c_str());
+		scaleQuality(level);
 	}
 
 	Image() : tex(NULL), w(0), h(0) {}
@@ -207,24 +215,23 @@ public:
 	int getSize() {return size;};
 	int getLineHeight() {
 		if (font)
-			return TTF_FontLineSkip(font);
+			return TTF_GetFontLineSkip(font);
 		return 0;
 	}
 	int getTextSize(const string& str, int *w, int *h) {
 		*w = 0;
 		*h = 0;
 		if (font)
-			return TTF_SizeUTF8(font,str.c_str(),w,h);
+			return TTF_GetStringSize(font,str.c_str(),0,w,h);
 		return 0;
 	};
 	int getWrappedTextSize(const string& str, uint maxw, int *w, int *h) {
 		*w = *h = 0;
-		SDL_Surface *surf = TTF_RenderUTF8_Blended_Wrapped(
-						font, str.c_str(), clr, maxw);
+		SDL_Surface *surf = TTF_RenderText_Blended_Wrapped(font,str.c_str(),0, clr, maxw);
 		if (surf) { /* any way to do this without rendering? */
 			*w = surf->w;
 			*h = surf->h;
-			SDL_FreeSurface(surf);
+			SDL_DestroySurface(surf);
 			return 1;
 		}
 		return 0;
@@ -234,7 +241,7 @@ public:
 			return 0;
 		int w, h;
 		char str[2] = {c, 0};
-		TTF_SizeText(font,str,&w,&h);
+		TTF_GetStringSize(font,str,0,&w,&h);
 		return w;
 	}
 	void write(int x, int y, const string &str, int alpha = 255);
@@ -371,7 +378,7 @@ public:
 	}
 	void close() {
 		if (js) {
-			SDL_JoystickClose(js);
+			SDL_CloseJoystick(js);
 			_loginfo("Closed game controller 0\n");
 			js = NULL;
 		}

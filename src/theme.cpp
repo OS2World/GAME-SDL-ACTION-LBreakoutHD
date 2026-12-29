@@ -182,10 +182,10 @@ void Theme::load(string name, uint screenWidth, uint screenHeight,
 			/* last extra column is for color key, none otherwise */
 			if (Image::getWidth(path + "/extras.png") & 1) {
 				Uint32 ckey = Image::getSurfacePixel(surf,surf->w-1,0);
-				SDL_SetColorKey(surf,SDL_TRUE,ckey);
+				SDL_SetSurfaceColorKey(surf,true,ckey);
 			}
 			extras.load(surf, brickFileWidth, brickFileHeight);
-			SDL_FreeSurface(surf);
+			SDL_DestroySurface(surf);
 		} else
 			extras.load(path + "/extras.png",brickFileWidth,brickFileHeight);
 	} else
@@ -216,16 +216,16 @@ void Theme::load(string name, uint screenWidth, uint screenHeight,
 		else {
 			/* convert all surfaces to same pixel format so ckey matches */
 			SDL_Surface *oldsurf = sfleft;
-			sfleft = SDL_ConvertSurface(sfleft,sfright->format,0);
-			SDL_FreeSurface(oldsurf);
+			sfleft = SDL_ConvertSurface(sfleft, sfright->format);
+			SDL_DestroySurface(oldsurf);
 			oldsurf = sftop;
-			sftop = SDL_ConvertSurface(sftop,sfright->format,0);
-			SDL_FreeSurface(oldsurf);
+			sftop = SDL_ConvertSurface(sftop, sfright->format);
+			SDL_DestroySurface(oldsurf);
 
 			Uint32 ckey = Image::getSurfacePixel(sfright, sfright->w - 1, 0 );
-			SDL_SetColorKey( sfleft, SDL_TRUE, ckey );
-			SDL_SetColorKey( sftop, SDL_TRUE, ckey );
-			SDL_SetColorKey( sfright, SDL_TRUE, ckey );
+			SDL_SetSurfaceColorKey( sfleft, true, ckey );
+			SDL_SetSurfaceColorKey( sftop, true, ckey );
+			SDL_SetSurfaceColorKey( sfright, true, ckey );
 			Image fleft, ftop, fright;
 			fleft.load(sfleft);
 			fright.load(sfright);
@@ -251,11 +251,11 @@ void Theme::load(string name, uint screenWidth, uint screenHeight,
 			SDL_SetRenderTarget(mrc,oldTex);
 		}
 		if (sfleft)
-			SDL_FreeSurface(sfleft);
+			SDL_DestroySurface(sfleft);
 		if (sfright)
-			SDL_FreeSurface(sfright);
+			SDL_DestroySurface(sfright);
 		if (sftop)
-			SDL_FreeSurface(sftop);
+			SDL_DestroySurface(sftop);
 	} else {
 		/* do it straight in screen resolution */
 		frame.create(screenWidth,screenHeight);
@@ -271,7 +271,8 @@ void Theme::load(string name, uint screenWidth, uint screenHeight,
 				0,
 				(int)(screenWidth - MAPWIDTH*brickScreenWidth),
 				(int)(screenHeight) };
-		SDL_RenderFillRect(mrc,&boardRect);
+		SDL_FRect bf;
+		SDL_RenderFillRect(mrc,CompatFRect(&boardRect,&bf));
 
 		/* use bricks for frame */
 		for (int i = 0; i < MAPWIDTH; i++)
@@ -302,9 +303,9 @@ void Theme::load(string name, uint screenWidth, uint screenHeight,
 		SDL_Surface *surf = IMG_Load(string(path + "/paddle.png").c_str());
 		if (surf) {
 			Uint32 ckey = Image::getSurfacePixel(surf,0,0);
-			SDL_SetColorKey(surf,SDL_TRUE,ckey);
+			SDL_SetSurfaceColorKey(surf,true,ckey);
 			paddles.load(surf, ih, ih);
-			SDL_FreeSurface(surf);
+			SDL_DestroySurface(surf);
 		}
 	} else
 		paddles.load(fpath, ih, ih);
@@ -321,9 +322,9 @@ void Theme::load(string name, uint screenWidth, uint screenHeight,
 		SDL_Surface *surf = IMG_Load(string(path + "/ball.png").c_str());
 		if (surf) {
 			Uint32 ckey = Image::getSurfacePixel(surf,0,0);
-			SDL_SetColorKey(surf,SDL_TRUE,ckey);
+			SDL_SetSurfaceColorKey(surf,true,ckey);
 			balls.load(surf, ih, ih);
-			SDL_FreeSurface(surf);
+			SDL_DestroySurface(surf);
 		}
 	} else
 		balls.load(fpath,ih,ih);
@@ -340,9 +341,9 @@ void Theme::load(string name, uint screenWidth, uint screenHeight,
 		SDL_Surface *surf = IMG_Load(string(path + "/shot.png").c_str());
 		if (surf) {
 			Uint32 ckey = Image::getSurfacePixel(surf,0,0);
-			SDL_SetColorKey(surf,SDL_TRUE,ckey);
+			SDL_SetSurfaceColorKey(surf,true,ckey);
 			shot.load(surf, ih, ih);
-			SDL_FreeSurface(surf);
+			SDL_DestroySurface(surf);
 		}
 	} else
 		shot.load(fpath,ih,ih);
@@ -563,12 +564,13 @@ void Theme::addBox(Image &img, int x, int y, int w, int h)
 
 	SDL_SetRenderDrawColor(mrc,0,0,0,160);
 	SDL_Rect drect = {x,y,w,h};
-	SDL_RenderFillRect(mrc,&drect);
+	SDL_FRect df;
+	SDL_RenderFillRect(mrc,CompatFRect(&drect,&df));
 
 	SDL_SetRenderDrawColor(mrc,fontColorNormal.r,fontColorNormal.g,
 					fontColorNormal.b,fontColorNormal.a);
-	SDL_Point pts[5] = { {x,y} , {x+w-1,y}, {x+w-1,y+h-1}, {x,y+h-1}, {x,y} };
-	SDL_RenderDrawLines(mrc,pts,5);
+	SDL_FPoint pts[5] = { {x,y} , {x+w-1,y}, {x+w-1,y+h-1}, {x,y+h-1}, {x,y} };
+	SDL_RenderLines(mrc,pts,5);
 
 	SDL_SetRenderTarget(mrc,oldTex);
 }

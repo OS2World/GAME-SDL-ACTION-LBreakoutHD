@@ -86,10 +86,9 @@ public:
 			x = 0;
 		if (x > 255)
 			x = 255;
-		if (c == -1)
-			c = Mix_GroupAvailable(-1);
-		Mix_SetPanning(c, 255 - x, x);
-		Mix_PlayChannel(c, snd.chunk, 0);
+		c = Mix_PlayChannel(c, snd.chunk, 0);
+		if (c >= 0)
+			Mix_SetPanning(c, 255 - x, x);
 	}
 };
 

@@ -243,10 +243,10 @@ int SelectDialog::run()
 	while (!quitReceived && !leave) {
 		/* handle events */
 		if (SDL_WaitEvent(&ev)) {
-			if (ev.type == SDL_QUIT)
+			if (ev.type == SDL_EVENT_QUIT)
 				quitReceived = true;
-			if (ev.type == SDL_KEYDOWN) {
-				switch (ev.key.keysym.scancode) {
+			if (ev.type == SDL_EVENT_KEY_DOWN) {
+				switch (ev.key.scancode) {
 				case SDL_SCANCODE_ESCAPE:
 					leave = true;
 					break;
@@ -266,7 +266,7 @@ int SelectDialog::run()
 					break;
 				}
 			}
-			if (ev.type == SDL_MOUSEMOTION) {
+			if (ev.type == SDL_EVENT_MOUSE_MOTION) {
 				int oldsel = sel;
 				if (ev.motion.x >= lx && ev.motion.y >= ly &&
 						ev.motion.x < (int)(lx + cw) &&
@@ -283,7 +283,7 @@ int SelectDialog::run()
 				if (sel != oldsel)
 					mixer.play(theme.sMenuMotion);
 			}
-			if (ev.type == SDL_MOUSEWHEEL) {
+			if (ev.type == SDL_EVENT_MOUSE_WHEEL) {
 				if (ev.wheel.y < 0) {
 					goNextPage();
 					sel = SEL_NONE;
@@ -292,7 +292,7 @@ int SelectDialog::run()
 					sel = SEL_NONE;
 				}
 			}
-			if (ev.type == SDL_MOUSEBUTTONDOWN) {
+			if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
 				if (sel == SEL_PREV)
 					goPrevPage();
 				else if (sel == SEL_NEXT)
@@ -304,8 +304,8 @@ int SelectDialog::run()
 				if (sel != SEL_NONE)
 					mixer.play(theme.sMenuClick);
 			}
-			if (ev.type == SDL_KEYDOWN && sel >= 0 &&
-					ev.key.keysym.scancode == SDL_SCANCODE_RETURN) {
+			if (ev.type == SDL_EVENT_KEY_DOWN && sel >= 0 &&
+					ev.key.scancode == SDL_SCANCODE_RETURN) {
 				ret = 1;
 				leave = true;
 				mixer.play(theme.sMenuClick);
@@ -315,11 +315,11 @@ int SelectDialog::run()
 		render();
 		SDL_RenderPresent(mrc);
 		SDL_Delay(10);
-		SDL_FlushEvent(SDL_MOUSEMOTION); /* prevent event loop from dying */
+		SDL_FlushEvent(SDL_EVENT_MOUSE_MOTION); /* prevent event loop from dying */
 	}
 
 	/* clear events for menu loop */
-	SDL_FlushEvents(SDL_FIRSTEVENT,SDL_LASTEVENT);
+	SDL_FlushEvents(SDL_EVENT_FIRST,SDL_EVENT_LAST);
 
 	return ret;
 }
