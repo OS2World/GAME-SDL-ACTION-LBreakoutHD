@@ -1,0 +1,1070 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Michael Speck
+# This file is distributed under the same license as the lbreakouthd package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lbreakouthd 1.0.10\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-05 16:47+0200\n"
+"PO-Revision-Date: 2026-08-14 15:30+0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 2.3\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: libgame/game.c:63 libgame/levels.c:123
+#, c-format
+msgid "Jumping Jack"
+msgstr "Sprattelgubbe"
+
+#: libgame/game.c:64 libgame/game.c:68 libgame/game.c:72 libgame/game.c:76
+#: libgame/game.c:80 libgame/game.c:84
+#, c-format
+msgid "Bonus Level"
+msgstr "Bonusbana"
+
+#: libgame/game.c:67 libgame/levels.c:126
+#, c-format
+msgid "Outbreak"
+msgstr "Utbrott"
+
+#: libgame/game.c:71 libgame/levels.c:129
+#, c-format
+msgid "Barrier"
+msgstr "Barriär"
+
+#: libgame/game.c:75 libgame/levels.c:132
+#, c-format
+msgid "Sitting Ducks"
+msgstr "Lätta byten"
+
+#: libgame/game.c:79 libgame/levels.c:135
+#, c-format
+msgid "Hunter"
+msgstr "Jägare"
+
+#: libgame/game.c:83
+#, c-format
+msgid "Defender"
+msgstr "Försvarare"
+
+#: libgame/game.c:87
+#, c-format
+msgid "Unknown Level Type"
+msgstr "Okänd bantyp"
+
+#: libgame/levels.h:23
+msgid "<CREATE SET>"
+msgstr "<SKAPA UPPSÄTTNING>"
+
+#: libgame/levels.h:24
+msgid "!FREAKOUT!"
+msgstr "!FREAKOUT!"
+
+#: libgame/levels.h:25
+msgid "!RANDOM20!"
+msgstr "!SLUMP20!"
+
+#: libgame/levels.c:138
+msgid "Invaders"
+msgstr "Inkräktare"
+
+#: libgame/levels.c:141
+msgid "unknown"
+msgstr "okänd"
+
+#: libgame/levels.c:157 src/selectdlg.cpp:134
+msgid "!JUMPING_JACK!"
+msgstr "!SPRATTELGUBBE!"
+
+#: libgame/levels.c:159 src/selectdlg.cpp:135
+msgid "!OUTBREAK!"
+msgstr "!UTBROTT!"
+
+#: libgame/levels.c:161 src/selectdlg.cpp:131
+msgid "!BARRIER!"
+msgstr "!BARRIÄR!"
+
+#: libgame/levels.c:163 src/selectdlg.cpp:136
+msgid "!SITTING_DUCKS!"
+msgstr "!LÄTTA BYTEN!"
+
+#: libgame/levels.c:165 src/selectdlg.cpp:132
+msgid "!HUNTER!"
+msgstr "!JÄGARE!"
+
+#: libgame/levels.c:167 src/selectdlg.cpp:133
+msgid "!INVADERS!"
+msgstr "!INKRÄKTARE!"
+
+#: src/view.cpp:362
+msgid "Pause"
+msgstr "Pausa"
+
+#: src/view.cpp:371
+msgid "Restart level? y/n"
+msgstr "Starta om banan? j/n"
+
+#: src/view.cpp:372
+msgid "(Costs a life.)"
+msgstr "(Kostar ett liv.)"
+
+#: src/view.cpp:388
+msgid "Quit Game? y/n"
+msgstr "Avsluta spelet? j/n"
+
+#: src/view.cpp:389
+msgid "(No hiscore entry yet, game can be resumed later.)"
+msgstr "(Ingen placering på topplistan ännu; spelet kan återupptas senare.)"
+
+#: src/view.cpp:499
+msgid "Buy Continue? y/n"
+msgstr "Köpa fortsättning? j/n"
+
+#: src/view.cpp:500
+msgid "(Costs ALL of your score.)"
+msgstr "(Kostar ALLA dina poäng.)"
+
+#: src/view.cpp:811
+msgid "(Level "
+msgstr "(Bana "
+
+#: src/view.cpp:824
+msgid "Active Extras"
+msgstr "Aktiva extraföremål"
+
+#: src/view.cpp:842
+msgid "Hiscores"
+msgstr "Topplista"
+
+#: src/view.cpp:1274 src/view.cpp:1933
+msgid "Kids"
+msgstr "Barn"
+
+#: src/view.cpp:1274 src/view.cpp:1933
+msgid "Very Easy"
+msgstr "Mycket lätt"
+
+#: src/view.cpp:1274 src/view.cpp:1933
+msgid "Easy"
+msgstr "Lätt"
+
+#: src/view.cpp:1274 src/view.cpp:1933
+msgid "Medium"
+msgstr "Medel"
+
+#: src/view.cpp:1274 src/view.cpp:1933
+msgid "Hard"
+msgstr "Svår"
+
+#: src/view.cpp:1275
+msgid "60 FPS"
+msgstr "60 FPS"
+
+#: src/view.cpp:1275
+msgid "120 FPS"
+msgstr "120 FPS"
+
+#: src/view.cpp:1275
+msgid "300 FPS"
+msgstr "300 FPS"
+
+#: src/view.cpp:1301
+msgid "Start Original Levels"
+msgstr "Starta originalbanor"
+
+#: src/view.cpp:1302
+msgid "Start level set 'LBreakoutHD'."
+msgstr "Starta banuppsättningen 'LBreakoutHD'."
+
+#: src/view.cpp:1304
+msgid "Start Custom Levels"
+msgstr "Starta anpassade banor"
+
+#: src/view.cpp:1305
+msgid "Select and run a custom level set."
+msgstr "Välj och starta en anpassad banuppsättning."
+
+#: src/view.cpp:1308
+msgid "Difficulty"
+msgstr "Svårighetsgrad"
+
+#: src/view.cpp:1309
+msgid ""
+"This affects lives, paddle size and ball speed. For Kids and Easy score is "
+"reduced, for Hard a bonus is given."
+msgstr ""
+"Detta påverkar antal liv, racketens storlek och bollhastigheten. På Barn och "
+"Lätt minskas poängen, medan Svår ger en bonus."
+
+#: src/view.cpp:1312
+msgid "Players"
+msgstr "Spelare"
+
+#: src/view.cpp:1313
+msgid "Number and names of players. Players alternate whenever a life is lost."
+msgstr ""
+"Antal spelare och deras namn. Spelarna turas om varje gång ett liv förloras."
+
+#: src/view.cpp:1315
+msgid "1st"
+msgstr "1:a"
+
+#: src/view.cpp:1316
+msgid "2nd"
+msgstr "2:a"
+
+#: src/view.cpp:1317
+msgid "3rd"
+msgstr "3:e"
+
+#: src/view.cpp:1318
+msgid "4th"
+msgstr "4:e"
+
+#: src/view.cpp:1322
+msgid "Left"
+msgstr "Vänster"
+
+#: src/view.cpp:1323
+msgid "Right"
+msgstr "Höger"
+
+#: src/view.cpp:1324
+msgid "Left Fire"
+msgstr "Skjut åt vänster"
+
+#: src/view.cpp:1325
+msgid ""
+"Fire balls to the left. Ignored if 'Ball Fire Angle' in 'Advanced Settings' "
+"is 'Random'."
+msgstr ""
+"Skjut bollar åt vänster. Ignoreras om 'Bollens skjutvinkel' under "
+"'Avancerat' är 'Slumpmässig'."
+
+#: src/view.cpp:1327
+msgid "Right Fire"
+msgstr "Skjut åt höger"
+
+#: src/view.cpp:1328
+msgid ""
+"Fire balls to the right. Ignored if 'Ball Fire Angle' in 'Advanced Settings' "
+"is 'Random'."
+msgstr ""
+"Skjut bollar åt höger. Ignoreras om 'Bollens skjutvinkel' under 'Avancerat' "
+"är 'Slumpmässig'."
+
+#: src/view.cpp:1330
+msgid "Paddle Turbo"
+msgstr "Racketturbo"
+
+#: src/view.cpp:1331
+msgid "Speed up paddle movement."
+msgstr "Öka racketens rörelsehastighet."
+
+#: src/view.cpp:1333 src/view.cpp:1412
+msgid "Ball Turbo"
+msgstr "Bollturbo"
+
+#: src/view.cpp:1334
+msgid "Speed up balls to limit 'Acc. Ball Speed' in 'Advanced Settings'."
+msgstr ""
+"Öka bollarnas hastighet upp till gränsen 'Max. accelererad bollhastighet' "
+"under 'Avancerat'."
+
+#: src/view.cpp:1336
+msgid "Idle Return"
+msgstr "Bollretur"
+
+#: src/view.cpp:1337
+msgid ""
+"Return all idle balls (no effective brick hits for some time) to the paddle."
+msgstr ""
+"Skicka tillbaka alla inaktiva bollar (som inte har träffat något block "
+"effektivt på en stund) till racketen."
+
+#: src/view.cpp:1339
+msgid "Key Speed"
+msgstr "Tangenthastighet"
+
+#: src/view.cpp:1340
+msgid "The higher the value the faster the paddle moves by keys."
+msgstr "Ju högre värde, desto snabbare rör sig racketen med tangenterna."
+
+#: src/view.cpp:1343
+msgid "Mouse Options"
+msgstr "Musalternativ"
+
+#: src/view.cpp:1345
+msgid "Gamepad"
+msgstr "Handkontroll"
+
+#: src/view.cpp:1346
+msgid ""
+"Enable/disable gamepad support. You can press F5 during a game to "
+"(re)connect. Buttons cannot be configured yet."
+msgstr ""
+"Aktivera eller inaktivera stöd för handkontroll. Du kan trycka F5 under "
+"spelet för att (åter)ansluta. Knapparna kan ännu inte konfigureras."
+
+#: src/view.cpp:1347 src/menu.h:300
+msgid "Off"
+msgstr "Av"
+
+#: src/view.cpp:1347 src/menu.h:300
+msgid "On"
+msgstr "På"
+
+#: src/view.cpp:1351
+msgid "Mouse Input"
+msgstr "Musstyrning"
+
+#: src/view.cpp:1352
+msgid ""
+"'Absolute' uses absolute mouse position. No fine tuning possible and you "
+"might experience delay (if moving too far to the right you'll need to come "
+"back to the paddle position first) but it will be more accurate for slow "
+"movements.\n"
+"'Relative' allows modifying paddle speed but might get inaccurate for slow "
+"movements with high resolution and high frame rates."
+msgstr ""
+"'Absolut' använder musens absoluta position. Finjustering är inte möjlig och "
+"du kan uppleva en fördröjning (om du flyttar musen för långt åt höger måste "
+"du först tillbaka till racketens position), men läget är mer exakt vid "
+"långsamma rörelser.\n"
+"'Relativ' gör det möjligt att justera racketens hastighet, men kan bli "
+"mindre exakt vid långsamma rörelser med hög upplösning och hög bildfrekvens."
+
+#: src/view.cpp:1353
+msgid "Absolute"
+msgstr "Absolut"
+
+#: src/view.cpp:1353
+msgid "Relative"
+msgstr "Relativ"
+
+#: src/view.cpp:1354
+msgid "Motion Modifier"
+msgstr "Rörelsekänslighet"
+
+#: src/view.cpp:1355
+msgid "Adjust mouse sensitivity. (relative motion only)"
+msgstr "Justera musens känslighet. (endast relativ rörelse)"
+
+#: src/view.cpp:1357
+msgid "Invert Motion"
+msgstr "Invertera rörelse"
+
+#: src/view.cpp:1358
+msgid "Invert mouse motion if needed. (relative motion only)"
+msgstr "Invertera musrörelsen vid behov. (endast relativ rörelse)"
+
+#: src/view.cpp:1363
+msgid "Theme"
+msgstr "Tema"
+
+#: src/view.cpp:1364
+msgid ""
+"'Standard' is the default HD theme.\n"
+"'Classic' is the default retro LBreakout2 theme.\n"
+"\n"
+"You can download more retro themes from https://lgames.sf.net/LBreakout2/"
+"themes.php\n"
+"\n"
+"(not applied yet)"
+msgstr ""
+"'Standard' är det vanliga HD-temat.\n"
+"'Classic' är det vanliga retrotemat från LBreakout2.\n"
+"\n"
+"Du kan hämta fler retroteman från https://lgames.sf.net/LBreakout2/themes."
+"php\n"
+"\n"
+"(tillämpas inte ännu)"
+
+#: src/view.cpp:1366
+msgid "Mode"
+msgstr "Läge"
+
+#: src/view.cpp:1367
+msgid "Select mode. (not applied yet)"
+msgstr "Välj läge. (tillämpas inte ännu)"
+
+#: src/view.cpp:1369
+msgid "Antialiasing"
+msgstr "Kantutjämning"
+
+#: src/view.cpp:1370
+msgid ""
+"'Auto' means no antialiasing for old LBreakout2 low resolution themes as "
+"this might cause (slight) graphical errors. 'Always' means to use it even "
+"for low resolution themes."
+msgstr ""
+"'Auto' innebär att kantutjämning inte används för gamla LBreakout2-teman med "
+"låg upplösning, eftersom det kan orsaka mindre grafiska fel. 'Alltid' "
+"innebär att kantutjämning används även för lågupplösta teman."
+
+#: src/view.cpp:1371 src/view.cpp:1414 src/view.cpp:1417
+msgid "Auto"
+msgstr "Auto"
+
+#: src/view.cpp:1371
+msgid "Always"
+msgstr "Alltid"
+
+#: src/view.cpp:1372
+msgid "Apply Theme&Mode"
+msgstr "Tillämpa tema och läge"
+
+#: src/view.cpp:1373
+msgid "Apply the above settings."
+msgstr "Tillämpa inställningarna ovan."
+
+#: src/view.cpp:1375
+msgid "Frame Limit"
+msgstr "Bildfrekvensgräns"
+
+#: src/view.cpp:1376
+msgid ""
+"Maximum number of frames per second.\n"
+"Be careful: The higher the limit the more insensitive your mouse might "
+"become to slow movements if relative motion is used as program cycles get "
+"shorter.\n"
+"60 FPS should be a good value."
+msgstr ""
+"Högsta antal bildrutor per sekund.\n"
+"Var försiktig: ju högre gränsen är, desto mindre känslig kan musen bli för "
+"långsamma rörelser när relativ rörelse används, eftersom programcyklerna "
+"blir kortare.\n"
+"60 FPS bör vara ett bra värde."
+
+#: src/view.cpp:1381
+msgid "Sound"
+msgstr "Ljud"
+
+#: src/view.cpp:1382
+msgid "Volume"
+msgstr "Volym"
+
+#: src/view.cpp:1383
+msgid "Speech"
+msgstr "Tal"
+
+#: src/view.cpp:1385
+msgid "Buffer Size"
+msgstr "Buffertstorlek"
+
+#: src/view.cpp:1386
+msgid ""
+"Reduce buffer size if you experience sound delays. Might have more CPU "
+"impact though. (not applied yet)"
+msgstr ""
+"Minska buffertstorleken om du upplever ljudfördröjningar. Det kan dock "
+"belasta processorn mer. (tillämpas inte ännu)"
+
+#: src/view.cpp:1388
+msgid "Channels"
+msgstr "Kanaler"
+
+#: src/view.cpp:1389
+msgid ""
+"More channels gives more sound variety, less channels less (not applied yet)"
+msgstr ""
+"Fler kanaler ger större ljudvariation, färre kanaler mindre. (tillämpas inte "
+"ännu)"
+
+#: src/view.cpp:1391
+msgid "Apply Size&Channels"
+msgstr "Tillämpa storlek och kanaler"
+
+#: src/view.cpp:1392
+msgid "Apply above settings"
+msgstr "Tillämpa inställningarna ovan"
+
+#: src/view.cpp:1396
+msgid "Controls"
+msgstr "Styrning"
+
+#: src/view.cpp:1397
+msgid "Graphics"
+msgstr "Grafik"
+
+#: src/view.cpp:1398
+msgid "Audio"
+msgstr "Ljud"
+
+#: src/view.cpp:1399
+msgid "Advanced"
+msgstr "Avancerat"
+
+#: src/view.cpp:1403
+msgid "Paddle Style"
+msgstr "Racketstil"
+
+#: src/view.cpp:1404
+msgid ""
+"Use 'Convex' for casual play: The paddle is treated as convex allowing easy "
+"aiming.\n"
+"Use 'Normal' for regular behaviour. You will have to aim by using the side "
+"hemispheres or giving balls momentum by moving at the right moment when they "
+"hit the flat part. Only for experienced players."
+msgstr ""
+"Använd 'Konvex' för avslappnat spel: racketen behandlas som konvex, vilket "
+"gör det lättare att sikta.\n"
+"Använd 'Normal' för normalt beteende. Du måste då sikta med racketens "
+"rundade sidor eller ge bollen rörelsemängd genom att flytta racketen i rätt "
+"ögonblick när den träffar den plana delen. Endast för erfarna spelare."
+
+#: src/view.cpp:1405
+msgid "Normal"
+msgstr "Normal"
+
+#: src/view.cpp:1405
+msgid "Convex"
+msgstr "Konvex"
+
+#: src/view.cpp:1406
+msgid "Ball Layer"
+msgstr "Bolllager"
+
+#: src/view.cpp:1407
+msgid ""
+"'Below Extras' is the normal layer. It might get hard with many extras and "
+"effects though, so change to 'Above Extras' to have balls always on top of "
+"everything (looks weird but helps to keep an eye on them)."
+msgstr ""
+"'Under extraföremål' är det normala lagret. Med många extraföremål och "
+"effekter kan bollarna dock bli svåra att se. Välj då 'Över extraföremål' så "
+"att bollarna alltid visas ovanpå allt annat (det ser märkligt ut men gör dem "
+"lättare att följa)."
+
+#: src/view.cpp:1408
+msgid "Below Extras"
+msgstr "Under extraföremål"
+
+#: src/view.cpp:1408
+msgid "Above Extras"
+msgstr "Över extraföremål"
+
+#: src/view.cpp:1409
+msgid "Ball Fire Angle"
+msgstr "Bollens skjutvinkel"
+
+#: src/view.cpp:1410
+msgid ""
+"Either 50 degrees to the left/right or random no matter what fire key has "
+"been pressed."
+msgstr ""
+"Antingen 50 grader åt vänster eller höger, eller en slumpmässig vinkel "
+"oavsett vilken skjuttangent som har tryckts."
+
+#: src/view.cpp:1411 src/view.cpp:2041
+msgid "Random"
+msgstr "Slumpmässig"
+
+#: src/view.cpp:1413
+msgid ""
+"'Auto' will automatically speed up your balls (the farther away from the "
+"paddle the more).\n"
+"'Manually' puts them to maximum speed while key is pressed (default key is "
+"c)."
+msgstr ""
+"'Auto' ökar automatiskt bollarnas hastighet (ju längre från racketen de är, "
+"desto mer).\n"
+"'Manuellt' ger dem maximal hastighet medan tangenten hålls nedtryckt "
+"(standardtangent är C)."
+
+#: src/view.cpp:1414 src/view.cpp:1417
+msgid "Manually"
+msgstr "Manuellt"
+
+#: src/view.cpp:1415
+msgid "Return Balls"
+msgstr "Bollretur"
+
+#: src/view.cpp:1416
+msgid ""
+"'Auto' returns all idle balls (no effective brick hits) after 10 seconds to "
+"the paddle.\n"
+"'Manually' requires you to press a key (default key is Backspace).\n"
+"'Auto' is more convenient but 'Manually' might be required for (badly "
+"designed) levels where balls need to bounce around a lot."
+msgstr ""
+"'Auto' skickar tillbaka alla inaktiva bollar (inga effektiva blockträffar) "
+"till racketen efter 10 sekunder.\n"
+"'Manuellt' kräver att du trycker på en tangent (standardtangent är "
+"Backsteg).\n"
+"'Auto' är bekvämare, men 'Manuellt' kan behövas på dåligt utformade banor "
+"där bollarna måste studsa runt länge."
+
+#: src/view.cpp:1418
+msgid "Warp Limit"
+msgstr "Gräns för banhopp"
+
+#: src/view.cpp:1419
+msgid ""
+"If this percentage of bricks is destroyed you can warp to the next level (no "
+"penalties) by pressing 'w'. A small icon at the lower right hand side is "
+"shown when warp is ready."
+msgstr ""
+"När den här andelen block har förstörts kan du hoppa till nästa bana utan "
+"straff genom att trycka 'W'. En liten ikon visas nere till höger när banhopp "
+"är tillgängligt."
+
+#: src/view.cpp:1421
+msgid "Acc. Ball Speed"
+msgstr "Max. accelererad bollhastighet"
+
+#: src/view.cpp:1422
+msgid "Maximum speed of accelerated balls."
+msgstr "Högsta hastighet för accelererade bollar."
+
+#: src/view.cpp:1424
+msgid "Bonus Levels"
+msgstr "Bonusbanor"
+
+#: src/view.cpp:1424
+msgid ""
+"Add bonus levels with a mini game every 4 regular levels. Game over will end "
+"the mini game without loosing a life."
+msgstr ""
+"Lägg till en bonusbana med ett minispel efter var fjärde vanlig bana. Om "
+"minispelet tar slut förlorar du inget liv."
+
+#: src/view.cpp:1425
+msgid "BCC Type"
+msgstr "Typ av kollisionskontroll"
+
+#: src/view.cpp:1426
+msgid ""
+"Ball Collision Check: Get ball targets either by trajectory or clipping."
+msgstr ""
+"Bollarnas kollisionskontroll: beräkna bollarnas mål antingen utifrån "
+"rörelsebanan eller genom klippning."
+
+#: src/view.cpp:1427
+msgid "Trajectory"
+msgstr "Rörelsebana"
+
+#: src/view.cpp:1427
+msgid "Clipping"
+msgstr "Klippning"
+
+#: src/view.cpp:1431
+msgid "Create New Set"
+msgstr "Skapa ny banuppsättning"
+
+#: src/view.cpp:1433
+msgid "Edit Existing Set"
+msgstr "Redigera befintlig banuppsättning"
+
+#: src/view.cpp:1434
+msgid "Edit an existing levelset."
+msgstr "Redigera en befintlig banuppsättning."
+
+#: src/view.cpp:1439
+msgid "New Game"
+msgstr "Nytt spel"
+
+#: src/view.cpp:1440
+msgid "Resume Game"
+msgstr "Återuppta spel"
+
+#: src/view.cpp:1444
+msgid "Settings"
+msgstr "Inställningar"
+
+#: src/view.cpp:1445 src/view.cpp:2000
+msgid "Help"
+msgstr "Hjälp"
+
+#: src/view.cpp:1447
+msgid "Editor"
+msgstr "Banredigerare"
+
+#: src/view.cpp:1449
+msgid "Quit"
+msgstr "Avsluta"
+
+#: src/view.cpp:1694
+msgid "Press H during game for highscores."
+msgstr "Tryck H under spelet för att visa topplistan."
+
+#: src/view.cpp:1928
+msgid "No saved game."
+msgstr "Inget sparat spel."
+
+#: src/view.cpp:1945
+msgid " player(s)\n"
+msgstr " spelare\n"
+
+#: src/view.cpp:1956
+msgid "  (Lvl: "
+msgstr "  (Bana: "
+
+#: src/view.cpp:1975
+msgid ""
+"You can control your paddle either with the mouse or keyboard. Destroying "
+"bricks will release extras sometimes. Some are good, some are bad and some "
+"may be good or bad. Some of the bricks take more than one shot, regenerate "
+"over time, explode or grow new bricks (see README for more details). Balls "
+"will get faster (until life is lost) and the difficulty setting will "
+"influence number of lives, ball speed, paddle size and score.\n"
+"\n"
+"While playing you can press\n"
+"  - ESC to leave the game (you'll have to confirm)\n"
+"  - W to warp to next level (if enough bricks were destroyed)\n"
+"  - P to pause/unpause the game\n"
+"  - D to destroy a brick (workaround for bad level design)\n"
+"\n"
+"If you leave a game, you can resume it later (no hiscores entry yet).\n"
+"\n"
+"If you lose all lives, you can buy a continue (score set to 0, initial "
+"number of lives restored). If you don't buy a continue, the game is over "
+"(hiscores entry is checked) and can no longer be resumed. \n"
+"\n"
+"Enjoy the game!\n"
+"          Michael Speck"
+msgstr ""
+"Du kan styra racketen med musen eller tangentbordet. När du förstör block "
+"frigörs ibland extraföremål. Vissa är bra, andra dåliga och några kan vara "
+"både bra och dåliga. En del block kräver flera träffar, återbildas med "
+"tiden, exploderar eller skapar nya block (se README för mer information). "
+"Bollarna blir snabbare tills du förlorar ett liv, och svårighetsgraden "
+"påverkar antal liv, bollhastighet, racketstorlek och poäng.\n"
+"\n"
+"Under spelet kan du trycka\n"
+"  - ESC för att lämna spelet (du måste bekräfta)\n"
+"  - W för att hoppa till nästa bana (om tillräckligt många block har "
+"förstörts)\n"
+"  - P för att pausa eller fortsätta spelet\n"
+"  - D för att förstöra ett block (en nödlösning för dåligt utformade banor)\n"
+"\n"
+"Om du lämnar ett spel kan du återuppta det senare (ingen placering på "
+"topplistan ännu).\n"
+"\n"
+"Om du förlorar alla liv kan du köpa en fortsättning (poängen sätts till 0 "
+"och det ursprungliga antalet liv återställs). Om du inte köper en "
+"fortsättning är spelet slut, resultatet kontrolleras mot topplistan och "
+"spelet kan inte längre återupptas.\n"
+"\n"
+"Ha så kul!\n"
+"          Michael Speck"
+
+#: src/view.cpp:2008
+msgid "Extra Score"
+msgstr "Extrapoäng"
+
+#: src/view.cpp:2009
+msgid "Gold Shower"
+msgstr "Guldregn"
+
+#: src/view.cpp:2011
+msgid "Extra Life"
+msgstr "Extraliv"
+
+#: src/view.cpp:2012
+msgid "Extra Ball"
+msgstr "Extraboll"
+
+#: src/view.cpp:2014
+msgid "Expand Paddle"
+msgstr "Förstora racket"
+
+#: src/view.cpp:2015
+msgid "Shrink Paddle"
+msgstr "Krymp racket"
+
+#: src/view.cpp:2017
+msgid "Sticky Paddle"
+msgstr "Klistrigt racket"
+
+#: src/view.cpp:2018
+msgid "Plasma Weapon"
+msgstr "Plasmavapen"
+
+#: src/view.cpp:2020
+msgid "Slow Balls"
+msgstr "Långsamma bollar"
+
+#: src/view.cpp:2021
+msgid "Fast Balls"
+msgstr "Snabba bollar"
+
+#: src/view.cpp:2023
+msgid "Energy Balls"
+msgstr "Energibollar"
+
+#: src/view.cpp:2024
+msgid "Explosive Balls"
+msgstr "Explosiva bollar"
+
+#: src/view.cpp:2026
+msgid "Extra Floor"
+msgstr "Extragolv"
+
+#: src/view.cpp:2027
+msgid "Joker (collect goodies)"
+msgstr "Joker (samla bonusar)"
+
+#: src/view.cpp:2029
+msgid "Bonus Magnet"
+msgstr "Bonusmagnet"
+
+#: src/view.cpp:2030
+msgid "Malus Magnet"
+msgstr "Malusmagnet"
+
+#: src/view.cpp:2032
+msgid "Chaotic Balls"
+msgstr "Kaotiska bollar"
+
+#: src/view.cpp:2033
+msgid "Weak Balls"
+msgstr "Svaga bollar"
+
+#: src/view.cpp:2035
+msgid "Frozen Paddle"
+msgstr "Fruset racket"
+
+#: src/view.cpp:2036
+msgid "Ghost Paddle"
+msgstr "Spökracket"
+
+#: src/view.cpp:2038
+msgid "Extra Time"
+msgstr "Extratid"
+
+#: src/view.cpp:2039
+msgid "Reset"
+msgstr "Återställ"
+
+#: src/view.cpp:2042
+msgid "Darkness"
+msgstr "Mörker"
+
+#: src/view.cpp:2044
+msgid "Indestructible"
+msgstr "Oförstörbar"
+
+#: src/view.cpp:2045
+msgid "Regular Wall"
+msgstr "Vanlig vägg"
+
+#: src/view.cpp:2047
+msgid "Chaotic Wall"
+msgstr "Kaotisk vägg"
+
+#: src/view.cpp:2048
+msgid "Regular Brick"
+msgstr "Vanligt block"
+
+#: src/view.cpp:2050
+msgid "Multi-hit Brick"
+msgstr "Flerträffsblock"
+
+#: src/view.cpp:2051
+msgid "Regenerative Brick"
+msgstr "Återbildande block"
+
+#: src/view.cpp:2053
+msgid "Explosive Brick"
+msgstr "Explosivt block"
+
+#: src/view.cpp:2054
+msgid "Growing Brick"
+msgstr "Växande block"
+
+#: src/view.cpp:2082
+msgid "Plane of Inner Stability"
+msgstr "Inre stabilitetsplanet"
+
+#: src/view.cpp:2087
+#, no-c-format
+msgid "Left-click on any brick to destroy it (costs 10% score)."
+msgstr ""
+"Vänsterklicka på ett block för att förstöra det (kostar 10 % av poängen)."
+
+#: src/view.cpp:2090
+msgid "Press any key to cancel selection."
+msgstr "Tryck på valfri tangent för att avbryta valet."
+
+#: src/clientgame.cpp:107
+msgid "Testplayer"
+msgstr "Testspelare"
+
+#: src/clientgame.cpp:284 src/clientgame.cpp:293
+#, c-format
+msgid "Game over, %s!"
+msgstr "Spelet är slut, %s!"
+
+#: src/clientgame.cpp:286
+#, c-format
+msgid "Congratulations, %s, you cleared all levels!"
+msgstr "Gratulerar, %s, du klarade alla banor!"
+
+#: src/clientgame.cpp:387
+#, c-format
+msgid "Level: %d, Size: %d/12"
+msgstr "Bana: %d, storlek: %d/12"
+
+#: src/clientgame.cpp:391
+#, c-format
+msgid "Total Hits: %d, Current Prize: %d"
+msgstr "Totalt antal träffar: %d, aktuellt pris: %d"
+
+#: src/clientgame.cpp:395
+#, c-format
+msgid "Wave: %d, Invaders: %d/%d (Active: %d)"
+msgstr "Våg: %d, inkräktare: %d/%d (aktiva: %d)"
+
+#: src/clientgame.cpp:401
+#, c-format
+msgid "Wave: %d, Infections: %d/%d, Active: %d/%d"
+msgstr "Våg: %d, infektioner: %d/%d, aktiva: %d/%d"
+
+#: src/clientgame.cpp:407 src/clientgame.cpp:411
+#, c-format
+msgid "Hits: %d, Current Prize: %d, Time: %d secs"
+msgstr "Träffar: %d, aktuellt pris: %d, tid: %d sek"
+
+#: src/selectdlg.cpp:55
+msgid "Superset with ALL levels"
+msgstr "Superuppsättning med ALLA banor"
+
+#: src/selectdlg.cpp:57
+msgid "20 randomly selected levels from all sets"
+msgstr "20 slumpmässigt valda banor från alla uppsättningar"
+
+#: src/selectdlg.cpp:59
+msgid "Mini Game"
+msgstr "Minispel"
+
+#: src/selectdlg.cpp:196
+msgid "Select Levelset (press ESC to exit)"
+msgstr "Välj banuppsättning (tryck ESC för att avsluta)"
+
+#: src/selectdlg.cpp:205
+msgid "<Previous Page>"
+msgstr "<Föregående sida>"
+
+#: src/selectdlg.cpp:220
+msgid "<Next Page>"
+msgstr "<Nästa sida>"
+
+#: src/selectdlg.cpp:226
+msgid " by "
+msgstr " av "
+
+#: src/selectdlg.cpp:230
+msgid " levels)"
+msgstr " banor)"
+
+#: src/sdl.h:46
+msgid "Fullscreen"
+msgstr "Helskärm"
+
+#: src/sdl.h:47
+msgid "480p Window"
+msgstr "480p-fönster"
+
+#: src/sdl.h:49
+msgid "720p Window"
+msgstr "720p-fönster"
+
+#: src/sdl.h:51
+msgid "1080p Window"
+msgstr "1080p-fönster"
+
+#: src/sdl.cpp:827
+msgid "y"
+msgstr "j"
+
+#: src/sdl.cpp:830
+msgid "n"
+msgstr "n"
+
+#: src/menu.h:184
+msgid "Back"
+msgstr "Tillbaka"
+
+#: src/menu.h:348
+msgid "Enter Name"
+msgstr "Ange namn"
+
+#: src/editor.cpp:219
+msgid "Level "
+msgstr "Bana "
+
+#: src/editor.cpp:391
+msgid "Clear level? y/n"
+msgstr "Töm banan? j/n"
+
+#: src/editor.cpp:395
+msgid "Delete level? y/n"
+msgstr "Ta bort banan? j/n"
+
+#: src/editor.cpp:415
+msgid "Quit editor? y/n"
+msgstr "Avsluta banredigeraren? j/n"
+
+#: src/editor.cpp:417
+msgid " (unsaved changes!)"
+msgstr " (osparade ändringar!)"
+
+#: src/editor.cpp:425
+msgid "Reload levelset from file? y/n"
+msgstr "Läsa in banuppsättningen från fil igen? j/n"
+
+#: src/editor.cpp:474
+msgid "Title"
+msgstr "Titel"
+
+#: src/editor.cpp:476
+msgid "Author"
+msgstr "Upphovsperson"
+
+#: src/editor.cpp:478
+msgid "Version"
+msgstr "Version"
+
+#: src/editor.cpp:490
+msgid "Editing: "
+msgstr "Redigerar: "
+
+#: src/editor.cpp:493
+msgid "Version: "
+msgstr "Version: "
+
+#: src/editor.cpp:496
+msgid "Title: "
+msgstr "Titel: "
+
+#: src/editor.cpp:499
+msgid "Author: "
+msgstr "Upphovsperson: "
+
+#: src/editor.cpp:545
+msgid "Current Level: "
+msgstr "Aktuell bana: "
+
+#~ msgid "No Limit"
+#~ msgstr "Obegränsat"
+
+#~ msgid "100 FPS"
+#~ msgstr "100 bps"
+
+#~ msgid "Select theme. (not applied yet)"
+#~ msgstr "Markera tema. (inte tillämpat ännu)"
+
+#~ msgid "1366x768 Window"
+#~ msgstr "1366x768-fönster"
+
+#, c-format
+#~ msgid "Wave: %d, Invaders: %d/%d"
+#~ msgstr "Våg: %d, inkräktare: %d/%d"
