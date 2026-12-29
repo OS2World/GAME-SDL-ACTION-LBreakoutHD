@@ -22,6 +22,7 @@
 #include "selectdlg.h"
 #include "editor.h"
 #include "view.h"
+#include "os2paths.h"
 
 extern SDL_Renderer *mrc;
 extern int last_ball_brick_reflect_x;
@@ -71,7 +72,7 @@ View::View(Config &cfg, ClientGame &_cg)
 	if (string(CONFIGDIR) != ".")
 		saveFileName = getHomeDir() + "/" + CONFIGDIR + "/lbreakouthd.sav";
 	else
-		saveFileName = "./lbreakouthd.sav";
+		saveFileName = os2_data_file("lbreakouthd", "lbreakouthd.sav", "./lbreakouthd.sav");
 
 	MainWindow::getModeNames(modeNames);
 	if ((uint)config.mode >= modeNames.size())

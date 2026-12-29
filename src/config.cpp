@@ -14,6 +14,7 @@
 
 #include "tools.h"
 #include "sdl.h"
+#include "os2paths.h"
 
 Config::Config()
 {
@@ -98,7 +99,7 @@ Config::Config()
 	}
 
 	/* set file name */
-	path = dname + "/lbreakouthd.conf";
+	path = os2_config_file("lbreakouthd", "lbreakouthd.conf", (dname + "/lbreakouthd.conf").c_str());
 
 	/* load */
 	_loginfo("Loading configuration %s\n",path.c_str());

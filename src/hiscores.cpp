@@ -14,6 +14,7 @@
 
 #include "tools.h"
 #include "hiscores.h"
+#include "os2paths.h"
 
 /** Create empty chart */
 HiscoreChart::HiscoreChart(const string& _name)
@@ -101,8 +102,8 @@ Hiscores::Hiscores()
 	string prefix;
 
 	/* set path to highscores file */
-	fname = string(HISCOREDIR) + "/lbreakouthd.hscr";
-	if (string(HISCOREDIR) != "." && !fileIsWriteable(fname)) {
+	fname = os2_data_file("lbreakouthd", "lbreakouthd.hscr", HISCOREDIR "/lbreakouthd.hscr");
+	if (0) {
 		/* if not found or no write access we can't use global
 		 * highscores file so fallback to home directory */
 		_loginfo("No permission to access global highscores\n");
